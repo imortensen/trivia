@@ -1,4 +1,7 @@
 import React from 'react';
+import { Target, Plus, BarChart3 } from 'lucide-react';
+import { Button } from './ui/button';
+import { cn } from '../lib/utils';
 
 interface NavbarProps {
   currentView: 'setup' | 'game' | 'results' | 'stats';
@@ -9,54 +12,54 @@ interface NavbarProps {
 const Navbar: React.FC<NavbarProps> = ({ currentView, onNavigate, inGame = false }) => {
   return (
     <nav 
-      className="bg-gradient-to-r from-white to-gray-50 shadow-lg border-b-2 border-blue-100 dark-bg"
+      className="fixed top-0 left-0 right-0 z-50 border-b border-border bg-background/80 backdrop-blur-xl"
       role="navigation"
       aria-label="Main navigation"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16 sm:h-20">
-          <div className="flex items-center">
-            <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent flex items-center gap-2 animate-pulse">
-              <span className="text-3xl sm:text-4xl" role="img" aria-label="target">🎯</span>
-              <span className="hidden sm:inline">Trivia Game</span>
-              <span className="sm:hidden">Trivia</span>
-            </h1>
+      <div className="container mx-auto px-4">
+        <div className="flex h-16 items-center justify-between">
+          {/* Logo */}
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+              <Target className="h-5 w-5 text-primary" />
+            </div>
+            <span className="font-serif text-xl text-foreground">
+              <span className="hidden sm:inline">Trivia</span> Game
+            </span>
           </div>
-          
-          <div className="flex space-x-2 sm:space-x-4 items-center">
-            <button
+
+          {/* Navigation Buttons */}
+          <div className="flex items-center gap-2">
+            <Button
+              variant={currentView === 'setup' ? 'golden' : 'ghost'}
+              size="sm"
               onClick={() => onNavigate('setup')}
               disabled={inGame}
               aria-label="Start a new game"
               aria-current={currentView === 'setup' ? 'page' : undefined}
-              aria-disabled={inGame}
-              className={`px-3 sm:px-6 py-2 rounded-lg font-bold text-sm sm:text-base transition-all duration-300 transform focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-500 ${
-                currentView === 'setup'
-                  ? 'bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-lg scale-105'
-                  : 'text-gray-700 hover:bg-gray-100 hover:scale-105 shadow-md'
-              } ${inGame ? 'opacity-50 cursor-not-allowed' : 'hover:shadow-lg'}`}
+              className={cn(
+                "transition-all duration-300",
+                inGame && "opacity-50"
+              )}
             >
-              <span className="hidden sm:inline" aria-hidden="true">➕ </span>
+              <Plus className="h-4 w-4" />
               <span className="hidden sm:inline">New Game</span>
-              <span className="sm:hidden" aria-hidden="true">➕</span>
-            </button>
-            
-            <button
+            </Button>
+            <Button
+              variant={currentView === 'stats' ? 'golden' : 'ghost'}
+              size="sm"
               onClick={() => onNavigate('stats')}
               disabled={inGame}
               aria-label="View game statistics"
               aria-current={currentView === 'stats' ? 'page' : undefined}
-              aria-disabled={inGame}
-              className={`px-3 sm:px-6 py-2 rounded-lg font-bold text-sm sm:text-base transition-all duration-300 transform focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-500 ${
-                currentView === 'stats'
-                  ? 'bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-lg scale-105'
-                  : 'text-gray-700 hover:bg-gray-100 hover:scale-105 shadow-md'
-              } ${inGame ? 'opacity-50 cursor-not-allowed' : 'hover:shadow-lg'}`}
+              className={cn(
+                "transition-all duration-300",
+                inGame && "opacity-50"
+              )}
             >
-              <span className="hidden sm:inline" aria-hidden="true">📊 </span>
+              <BarChart3 className="h-4 w-4" />
               <span className="hidden sm:inline">Stats</span>
-              <span className="sm:hidden" aria-hidden="true">📊</span>
-            </button>
+            </Button>
           </div>
         </div>
       </div>

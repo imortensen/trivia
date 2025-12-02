@@ -1,10 +1,13 @@
 import React, { useState, useEffect } from 'react';
+import { RefreshCw, Home, AlertCircle, Trophy, ArrowRight } from 'lucide-react';
 import Question from './Question';
 import type { QuestionData } from './Question';
 import { API_ENDPOINTS, apiFetch, ApiError, getUserFriendlyErrorMessage } from '../utils/api';
 import { SessionManager } from '../utils/validation';
 import { useGame } from '../context/GameContext';
 import { useToast } from '../context/ToastContext';
+import { Button } from './ui/button';
+import { Badge } from './ui/badge';
 import LoadingSpinner from './LoadingSpinner';
 
 interface GamePlayProps {
@@ -32,7 +35,6 @@ const GamePlay: React.FC<GamePlayProps> = ({
   const [isCorrect, setIsCorrect] = useState<boolean | null>(null);
 
   useEffect(() => {
-    // Check session validity
     if (SessionManager.isSessionExpired()) {
       showWarning('Your session has expired. Redirecting to home...');
       setTimeout(() => {
@@ -41,9 +43,7 @@ const GamePlay: React.FC<GamePlayProps> = ({
       return;
     }
     
-    // Update session timestamp
     SessionManager.updateSessionTimestamp();
-    
     fetchNextQuestion();
   }, []);
 
@@ -52,7 +52,6 @@ const GamePlay: React.FC<GamePlayProps> = ({
       setLoading(true);
       setError('');
       
-      // Update session timestamp
       SessionManager.updateSessionTimestamp();
       
       const data = await apiFetch<{
@@ -63,7 +62,6 @@ const GamePlay: React.FC<GamePlayProps> = ({
         totalQuestions: number;
       }>(API_ENDPOINTS.gameQuestion(gameId));
 
-      // Convert options object to array with letters
       const optionsArray = [
         { letter: 'A', text: data.options.A },
         { letter: 'B', text: data.options.B },
@@ -85,7 +83,6 @@ const GamePlay: React.FC<GamePlayProps> = ({
         'question'
       );
       
-      // Check if it's a session error (404 could mean game not found)
       if (err instanceof ApiError && err.statusCode === 404) {
         showError('Game session not found. Starting a new game...');
         SessionManager.clearSession();
@@ -109,7 +106,6 @@ const GamePlay: React.FC<GamePlayProps> = ({
     try {
       setUserAnswer(answerLetter);
       
-      // Update session timestamp
       SessionManager.updateSessionTimestamp();
       
       const data = await apiFetch<{
@@ -130,7 +126,6 @@ const GamePlay: React.FC<GamePlayProps> = ({
       incrementQuestionsAnswered();
       setShowFeedback(true);
       
-      // Update question with correct answer for feedback
       setCurrentQuestion({
         ...currentQuestion,
         correctAnswer: data.correctAnswer,
@@ -149,7 +144,6 @@ const GamePlay: React.FC<GamePlayProps> = ({
 
   const handleNextQuestion = () => {
     if (questionNumber >= totalQuestions) {
-      // Game is complete
       onGameEnd();
     } else {
       setQuestionNumber(questionNumber + 1);
@@ -163,29 +157,25 @@ const GamePlay: React.FC<GamePlayProps> = ({
 
   if (error && !currentQuestion) {
     return (
-      <div className="max-w-2xl mx-auto px-4">
-        <div className="bg-white rounded-lg shadow-xl p-8 scale-in">
-          <div className="text-center">
-            <div className="text-6xl mb-4">⚠️</div>
-            <h2 className="text-2xl font-bold text-gray-800 mb-4">Unable to Load Question</h2>
-            <p className="text-gray-600 mb-6">{error}</p>
-            <div className="flex gap-4 justify-center flex-wrap">
-              <button
-                onClick={fetchNextQuestion}
-                className="bg-gradient-to-r from-blue-600 to-purple-600 text-white py-3 px-6 rounded-lg font-bold hover:from-blue-700 hover:to-purple-700 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:scale-105 active:scale-95"
-              >
-                🔄 Retry
-              </button>
-              <button
-                onClick={() => {
-                  SessionManager.clearSession();
-                  window.location.href = '/';
-                }}
-                className="bg-gray-200 text-gray-800 py-3 px-6 rounded-lg font-bold hover:bg-gray-300 transition-all duration-300 shadow-lg"
-              >
-                🏠 Go Home
-              </button>
-            </div>
+      <div className="animate-fade-in space-y-8">
+        <div className="glass-card p-8 text-center">
+          <div className="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-destructive/10 mb-4">
+            <AlertCircle className="h-8 w-8 text-destructive" />
+          </div>
+          <h2 className="font-serif text-2xl text-foreground mb-2">Unable to Load Question</h2>
+          <p className="text-muted-foreground mb-6">{error}</p>
+          <div className="flex gap-4 justify-center flex-wrap">
+            <Button variant="golden" size="lg" onClick={fetchNextQuestion}>
+              <RefreshCw className="h-5 w-5" />
+              Retry
+            </Button>
+            <Button variant="glass" size="lg" onClick={() => {
+              SessionManager.clearSession();
+              window.location.href = '/';
+            }}>
+              <Home className="h-5 w-5" />
+              Go Home
+            </Button>
           </div>
         </div>
       </div>
@@ -197,14 +187,12 @@ const GamePlay: React.FC<GamePlayProps> = ({
   }
 
   return (
-    <div className="max-w-3xl mx-auto px-4">
-      <div className="mb-6 text-center bounce-in">
-        <div className="inline-block bg-white rounded-full shadow-lg px-6 py-3">
-          <h3 className="text-lg sm:text-xl font-bold text-gray-800 flex items-center gap-2">
-            <span className="text-2xl">📖</span>
-            Category: <span className="text-blue-600">{category}</span>
-          </h3>
-        </div>
+    <>
+      {/* Category Badge */}
+      <div className="text-center mb-6">
+        <Badge variant="default" className="inline-flex items-center gap-2 px-4 py-1.5 text-sm">
+          {category}
+        </Badge>
       </div>
 
       <Question
@@ -219,18 +207,24 @@ const GamePlay: React.FC<GamePlayProps> = ({
       />
 
       {showFeedback && (
-        <div className="mt-6 text-center slide-up">
-          <button
-            onClick={handleNextQuestion}
-            className="bg-gradient-to-r from-blue-600 to-purple-600 text-white py-4 px-8 rounded-lg font-bold text-lg hover:from-blue-700 hover:to-purple-700 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:scale-105 active:scale-95"
-          >
-            {questionNumber >= totalQuestions ? '🏆 View Results' : '➡️ Next Question'}
-          </button>
+        <div className="mt-6 text-center">
+          <Button variant="golden" size="lg" className="w-full" onClick={handleNextQuestion}>
+            {questionNumber >= totalQuestions ? (
+              <>
+                <Trophy className="h-5 w-5" />
+                View Results
+              </>
+            ) : (
+              <>
+                Next Question
+                <ArrowRight className="h-5 w-5" />
+              </>
+            )}
+          </Button>
         </div>
       )}
-    </div>
+    </>
   );
 };
 
 export default GamePlay;
-

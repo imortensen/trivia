@@ -34,14 +34,21 @@ export const API_ENDPOINTS = {
  * API Error class with enhanced error information
  */
 export class ApiError extends Error {
+  statusCode?: number;
+  response?: unknown;
+  isRetryable: boolean;
+  
   constructor(
     message: string,
-    public statusCode?: number,
-    public response?: unknown,
-    public isRetryable: boolean = false
+    statusCode?: number,
+    response?: unknown,
+    isRetryable: boolean = false
   ) {
     super(message);
     this.name = 'ApiError';
+    this.statusCode = statusCode;
+    this.response = response;
+    this.isRetryable = isRetryable;
   }
 }
 

@@ -30,7 +30,10 @@ const AppContent: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-500 via-purple-500 to-pink-500 animate-gradient">
+    <div className="min-h-screen bg-background">
+      {/* Fun gradient background overlay */}
+      <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/10 via-accent/5 to-transparent pointer-events-none" />
+      
       <SkipLink />
       
       <Navbar
@@ -47,7 +50,7 @@ const AppContent: React.FC = () => {
 
       <main 
         id="main-content" 
-        className="container mx-auto px-2 sm:px-4 py-4 sm:py-8"
+        className="container mx-auto px-4 pt-24 pb-12 max-w-2xl relative"
         role="main"
         aria-label="Main content"
       >

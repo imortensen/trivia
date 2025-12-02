@@ -3,56 +3,182 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    /* Fun dark theme with vibrant accents */
+    --background: 250 20% 8%;
+    --foreground: 50 25% 95%;
+
+    --card: 250 18% 12%;
+    --card-foreground: 50 25% 95%;
+
+    --popover: 250 18% 12%;
+    --popover-foreground: 50 25% 95%;
+
+    /* Vibrant gold-yellow primary */
+    --primary: 45 100% 55%;
+    --primary-foreground: 250 20% 8%;
+
+    /* Cool purple secondary */
+    --secondary: 260 30% 22%;
+    --secondary-foreground: 50 20% 85%;
+
+    /* Muted cool grays */
+    --muted: 250 15% 18%;
+    --muted-foreground: 250 10% 55%;
+
+    /* Fun purple accent */
+    --accent: 280 70% 60%;
+    --accent-foreground: 50 25% 95%;
+
+    /* Success - Bright green */
+    --success: 150 80% 42%;
+    --success-foreground: 150 80% 95%;
+
+    /* Destructive - Bright coral */
+    --destructive: 0 75% 58%;
+    --destructive-foreground: 0 75% 95%;
+
+    --border: 250 15% 22%;
+    --input: 250 15% 22%;
+    --ring: 45 100% 55%;
+
+    --radius: 1rem;
+
+    /* Custom tokens for trivia */
+    --answer-hover: 45 80% 55%;
+    --answer-selected: 45 100% 55%;
+    --glass: 250 15% 14%;
+    --glass-border: 250 15% 28%;
+    
+    /* Gradients */
+    --gradient-gold: linear-gradient(135deg, hsl(45, 100%, 55%) 0%, hsl(35, 95%, 50%) 100%);
+    --gradient-subtle: linear-gradient(180deg, hsl(250, 18%, 14%) 0%, hsl(250, 20%, 8%) 100%);
+    --gradient-success: linear-gradient(135deg, hsl(150, 80%, 42%) 0%, hsl(160, 75%, 38%) 100%);
+    --gradient-error: linear-gradient(135deg, hsl(0, 75%, 58%) 0%, hsl(350, 70%, 52%) 100%);
+    --gradient-fun: linear-gradient(135deg, hsl(45, 100%, 55%) 0%, hsl(280, 70%, 60%) 100%);
+
+    /* Shadows */
+    --shadow-glow: 0 0 50px hsl(45, 100%, 55%, 0.2);
+    --shadow-accent-glow: 0 0 40px hsl(280, 70%, 60%, 0.15);
+    --shadow-card: 0 8px 32px hsl(0, 0%, 0%, 0.5);
+    --shadow-hover: 0 16px 48px hsl(0, 0%, 0%, 0.6);
+  }
+}
+
+@layer base {
   * {
-    @apply transition-colors duration-200;
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  h1, h2, h3 {
+    @apply font-serif;
+  }
+}
+
+@layer components {
+  .glass-card {
+    @apply bg-card/80 backdrop-blur-xl border border-glass-border rounded-2xl;
+    box-shadow: var(--shadow-card);
+  }
+
+  .glass-card-hover {
+    @apply glass-card transition-all duration-300 hover:-translate-y-1;
+  }
+
+  .glass-card-hover:hover {
+    box-shadow: var(--shadow-hover), var(--shadow-glow);
+    @apply border-primary/40;
+  }
+
+  .gradient-text {
+    @apply bg-clip-text text-transparent;
+    background-image: var(--gradient-fun);
+  }
+
+  .shadow-glow {
+    box-shadow: var(--shadow-glow);
+  }
+
+  .answer-card {
+    @apply relative overflow-hidden rounded-xl border-2 border-border bg-card/60 p-4 transition-all duration-300 cursor-pointer;
+  }
+
+  .answer-card:hover:not(.selected):not(.disabled) {
+    @apply border-primary/50 bg-card -translate-y-1;
+    box-shadow: var(--shadow-glow);
+  }
+
+  .answer-card.selected {
+    @apply border-primary bg-primary/15;
+    box-shadow: var(--shadow-glow);
+  }
+
+  .answer-card.correct {
+    @apply border-success bg-success/15;
+    box-shadow: 0 0 40px hsl(var(--success) / 0.3);
+  }
+
+  .answer-card.incorrect {
+    @apply border-destructive bg-destructive/15;
+    box-shadow: 0 0 40px hsl(var(--destructive) / 0.3);
+  }
+
+  .answer-card.disabled {
+    @apply opacity-40 cursor-not-allowed;
+  }
+
+  .progress-bar {
+    @apply h-2 rounded-full overflow-hidden bg-muted;
+  }
+
+  .progress-bar-fill {
+    @apply h-full rounded-full transition-all duration-500 ease-out;
+    background: var(--gradient-fun);
+  }
+
+  .stat-card {
+    @apply glass-card p-6 text-center transition-all duration-300;
+  }
+
+  .stat-card:hover {
+    @apply -translate-y-1;
+    box-shadow: var(--shadow-hover), var(--shadow-accent-glow);
   }
 }
 
 @layer utilities {
-  /* Smooth page transitions */
-  .fade-in {
-    animation: fadeIn 0.5s ease-in-out;
-  }
-  
-  .slide-up {
-    animation: slideUp 0.5s ease-out;
-  }
-  
-  .slide-down {
-    animation: slideDown 0.5s ease-out;
-  }
-  
-  .scale-in {
-    animation: scaleIn 0.4s ease-out;
-  }
-  
-  .bounce-in {
-    animation: bounceIn 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  .animate-fade-in {
+    animation: fade-in 0.5s ease-out forwards;
   }
 
-  /* Celebration animations */
-  .celebration-pulse {
-    animation: celebrationPulse 0.6s ease-in-out;
+  .animate-slide-up {
+    animation: slide-up 0.5s ease-out forwards;
   }
 
-  .success-shake {
-    animation: successShake 0.5s ease-in-out;
+  .animate-scale-in {
+    animation: scale-in 0.3s ease-out forwards;
   }
 
-  /* Loading animations */
-  .pulse-slow {
-    animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  .animate-pulse-soft {
+    animation: pulse-soft 2s ease-in-out infinite;
   }
 
-  /* Shimmer effect for loading */
-  .shimmer {
-    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
-    background-size: 200% 100%;
-    animation: shimmer 1.5s infinite;
+  .animate-shimmer {
+    animation: shimmer 2s linear infinite;
   }
+
+  .stagger-1 { animation-delay: 0.1s; }
+  .stagger-2 { animation-delay: 0.2s; }
+  .stagger-3 { animation-delay: 0.3s; }
+  .stagger-4 { animation-delay: 0.4s; }
 }
 
-@keyframes fadeIn {
+@keyframes fade-in {
   from {
     opacity: 0;
   }
@@ -61,10 +187,10 @@
   }
 }
 
-@keyframes slideUp {
+@keyframes slide-up {
   from {
     opacity: 0;
-    transform: translateY(30px);
+    transform: translateY(20px);
   }
   to {
     opacity: 1;
@@ -72,21 +198,10 @@
   }
 }
 
-@keyframes slideDown {
+@keyframes scale-in {
   from {
     opacity: 0;
-    transform: translateY(-30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes scaleIn {
-  from {
-    opacity: 0;
-    transform: scale(0.9);
+    transform: scale(0.95);
   }
   to {
     opacity: 1;
@@ -94,47 +209,12 @@
   }
 }
 
-@keyframes bounceIn {
-  0% {
-    opacity: 0;
-    transform: scale(0.3);
-  }
-  50% {
+@keyframes pulse-soft {
+  0%, 100% {
     opacity: 1;
-    transform: scale(1.05);
-  }
-  70% {
-    transform: scale(0.95);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-
-@keyframes celebrationPulse {
-  0%, 100% {
-    transform: scale(1);
-  }
-  25% {
-    transform: scale(1.1);
   }
   50% {
-    transform: scale(0.95);
-  }
-  75% {
-    transform: scale(1.05);
-  }
-}
-
-@keyframes successShake {
-  0%, 100% {
-    transform: translateX(0);
-  }
-  10%, 30%, 50%, 70%, 90% {
-    transform: translateX(-5px);
-  }
-  20%, 40%, 60%, 80% {
-    transform: translateX(5px);
+    opacity: 0.7;
   }
 }
 
@@ -147,45 +227,25 @@
   }
 }
 
-/* Animated gradient background */
-.animate-gradient {
-  background-size: 200% 200%;
-  animation: gradientShift 15s ease infinite;
-}
-
-@keyframes gradientShift {
+@keyframes confetti-fall {
   0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
+    transform: translateY(-100vh) rotate(0deg);
+    opacity: 1;
   }
   100% {
-    background-position: 0% 50%;
+    transform: translateY(100vh) rotate(720deg);
+    opacity: 0;
   }
 }
 
-/* Custom scrollbar */
-::-webkit-scrollbar {
+.confetti {
+  position: fixed;
   width: 10px;
+  height: 10px;
+  top: -20px;
+  animation: confetti-fall 3s linear forwards;
+  z-index: 100;
 }
-
-::-webkit-scrollbar-track {
-  background: #f1f1f1;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #888;
-  border-radius: 5px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #555;
-}
-
-/* ============================================
-   ACCESSIBILITY FEATURES
-   ============================================ */
 
 /* Screen reader only content */
 .sr-only {
@@ -211,29 +271,21 @@
 }
 
 /* Enhanced focus indicators */
-@layer base {
-  /* Remove default outline and add custom focus styles */
-  *:focus {
-    outline: none;
-  }
+*:focus {
+  outline: none;
+}
 
-  /* Visible focus ring for keyboard navigation */
-  *:focus-visible {
-    @apply ring-4 ring-blue-500 ring-offset-2 ring-offset-white outline-none;
-  }
+/* Visible focus ring for keyboard navigation */
+*:focus-visible {
+  @apply ring-4 ring-primary ring-offset-2 ring-offset-background outline-none;
+}
 
-  button:focus-visible,
-  a:focus-visible,
-  input:focus-visible,
-  select:focus-visible,
-  textarea:focus-visible {
-    @apply ring-4 ring-blue-500 ring-offset-2 outline-none;
-  }
-
-  /* Special focus for dark backgrounds */
-  .dark-bg *:focus-visible {
-    @apply ring-white ring-offset-blue-600;
-  }
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  @apply ring-4 ring-primary ring-offset-2 outline-none;
 }
 
 /* Skip link styles */
@@ -256,42 +308,4 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-}
-
-/* Focus trap for modals */
-.focus-trap {
-  position: relative;
-}
-
-.focus-trap::before,
-.focus-trap::after {
-  content: '';
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  top: 0;
-}
-
-/* Landmark regions helper */
-[role="main"],
-[role="navigation"],
-[role="banner"],
-[role="contentinfo"],
-[role="region"] {
-  position: relative;
-}
-
-/* Keyboard navigation helpers */
-[data-keyboard-nav="true"] *:focus {
-  outline: 3px solid #4299e1 !important;
-  outline-offset: 2px;
-}
-
-/* Live region announcements */
-[aria-live] {
-  position: absolute;
-  left: -10000px;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
 }
