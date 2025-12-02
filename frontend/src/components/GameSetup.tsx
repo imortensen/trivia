@@ -1,8 +1,37 @@
 import React, { useState, useEffect } from 'react';
+import { 
+  Play, Brain, FlaskConical, Scroll, Globe, BookOpen, 
+  Clapperboard, Music, Trophy, Laptop, Palette, Zap,
+  UtensilsCrossed, PawPrint, Rocket, Star, RefreshCw, AlertCircle
+} from 'lucide-react';
 import { API_ENDPOINTS, apiFetch, ApiError, getUserFriendlyErrorMessage, checkApiHealth } from '../utils/api';
 import { validateGameSetup, SessionManager } from '../utils/validation';
 import { useToast } from '../context/ToastContext';
+import { Button } from './ui/button';
+import { Slider } from './ui/slider';
+import { cn } from '../lib/utils';
 import LoadingSpinner from './LoadingSpinner';
+
+const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
+  Brain, FlaskConical, Scroll, Globe, BookOpen, 
+  Clapperboard, Music, Trophy, Laptop, Palette, Zap,
+  UtensilsCrossed, PawPrint, Rocket, Star,
+  general: Brain,
+  science: FlaskConical,
+  history: Scroll,
+  geography: Globe,
+  literature: BookOpen,
+  movies: Clapperboard,
+  music: Music,
+  sports: Trophy,
+  technology: Laptop,
+  art: Palette,
+  mythology: Zap,
+  food: UtensilsCrossed,
+  animals: PawPrint,
+  space: Rocket,
+  popculture: Star,
+};
 
 interface Category {
   id: string;
@@ -15,14 +44,13 @@ interface GameSetupProps {
 }
 
 const GameSetup: React.FC<GameSetupProps> = ({ onStartGame }) => {
-  const { showError, showWarning, showSuccess } = useToast();
+  const { showError, showWarning } = useToast();
   const [categories, setCategories] = useState<Category[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>('');
   const [questionCount, setQuestionCount] = useState<number>(5);
   const [loading, setLoading] = useState<boolean>(true);
   const [starting, setStarting] = useState<boolean>(false);
   const [error, setError] = useState<string>('');
-  const [validationErrors, setValidationErrors] = useState<{ category?: string; count?: string }>({});
 
   useEffect(() => {
     fetchCategories();
@@ -43,7 +71,6 @@ const GameSetup: React.FC<GameSetupProps> = ({ onStartGame }) => {
     try {
       setLoading(true);
       
-      // Check API health first
       const isHealthy = await checkApiHealth();
       if (!isHealthy) {
         throw new ApiError('Cannot connect to server', 0);
@@ -70,16 +97,13 @@ const GameSetup: React.FC<GameSetupProps> = ({ onStartGame }) => {
 
   const handleCategoryChange = (newCategory: string) => {
     setSelectedCategory(newCategory);
-    setValidationErrors((prev) => ({ ...prev, category: undefined }));
   };
 
-  const handleQuestionCountChange = (newCount: number) => {
-    setQuestionCount(newCount);
-    setValidationErrors((prev) => ({ ...prev, count: undefined }));
+  const handleQuestionCountChange = (value: number[]) => {
+    setQuestionCount(value[0]);
   };
 
   const handleStartGame = async () => {
-    // Client-side validation
     const validation = validateGameSetup(selectedCategory, questionCount);
     
     if (!validation.isValid) {
@@ -91,7 +115,6 @@ const GameSetup: React.FC<GameSetupProps> = ({ onStartGame }) => {
     try {
       setStarting(true);
       setError('');
-      setValidationErrors({});
       
       const data = await apiFetch<{
         gameId: string;
@@ -105,10 +128,8 @@ const GameSetup: React.FC<GameSetupProps> = ({ onStartGame }) => {
         }),
       });
 
-      // Store session
       SessionManager.setSession(data.gameId, data.category, data.totalQuestions);
       
-      showSuccess(`Game started! Get ready for ${data.totalQuestions} questions!`, 2000);
       onStartGame(data.gameId, data.category, data.totalQuestions);
     } catch (err) {
       const errorMessage = getUserFriendlyErrorMessage(
@@ -126,42 +147,36 @@ const GameSetup: React.FC<GameSetupProps> = ({ onStartGame }) => {
     return <LoadingSpinner message="Loading categories..." />;
   }
 
-  // Show retry option if categories failed to load
+  // Error state
   if (error && categories.length === 0) {
     return (
-      <div className="max-w-2xl mx-auto px-4">
-        <div className="bg-white rounded-lg shadow-xl p-8 scale-in">
-          <div className="text-center">
-            <div className="text-6xl mb-4">⚠️</div>
-            <h2 className="text-2xl font-bold text-gray-800 mb-4">Connection Error</h2>
-            <p className="text-gray-600 mb-6">{error}</p>
-            <div className="flex gap-4 justify-center">
-              <button
-                onClick={fetchCategories}
-                className="bg-gradient-to-r from-blue-600 to-purple-600 text-white py-3 px-6 rounded-lg font-bold hover:from-blue-700 hover:to-purple-700 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:scale-105 active:scale-95"
-              >
-                🔄 Retry Connection
-              </button>
-            </div>
+      <div className="animate-fade-in space-y-8">
+        <div className="glass-card p-8 text-center">
+          <div className="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-destructive/10 mb-4">
+            <AlertCircle className="h-8 w-8 text-destructive" />
           </div>
+          <h2 className="font-serif text-2xl text-foreground mb-2">Connection Error</h2>
+          <p className="text-muted-foreground mb-6">{error}</p>
+          <Button variant="golden" size="lg" onClick={fetchCategories}>
+            <RefreshCw className="h-5 w-5" />
+            Retry Connection
+          </Button>
         </div>
       </div>
     );
   }
 
+  // Loading state while starting game
   if (starting) {
     const categoryName = categories.find((c) => c.id === selectedCategory)?.name || selectedCategory;
     
     return (
-      <div className="max-w-2xl mx-auto px-4">
-        <div className="bg-white rounded-lg shadow-2xl p-8 scale-in">
-          <LoadingSpinner message="Generating questions..." size="large" fullScreen={false} />
+      <div className="animate-fade-in space-y-8">
+        <div className="glass-card p-8">
+          <LoadingSpinner message="Preparing your challenge..." size="large" fullScreen={false} />
           <div className="mt-6 text-center space-y-3">
-            <p className="text-gray-600 text-lg font-medium">
-              🤖 Our AI is crafting {questionCount} unique {categoryName} question{questionCount !== 1 ? 's' : ''} for you...
-            </p>
-            <p className="text-gray-500 text-sm">
-              This usually takes just a few seconds
+            <p className="text-foreground text-lg font-medium">
+              Generating {questionCount} {categoryName} question{questionCount !== 1 ? 's' : ''} crafted just for you...
             </p>
           </div>
         </div>
@@ -170,94 +185,110 @@ const GameSetup: React.FC<GameSetupProps> = ({ onStartGame }) => {
   }
 
   return (
-    <div className="max-w-2xl mx-auto px-4">
-      <div className="bg-white rounded-lg shadow-xl p-6 sm:p-8 scale-in">
-        <div className="text-center mb-6">
-          <div className="text-5xl mb-3">🎯</div>
-          <h2 className="text-3xl sm:text-4xl font-bold text-gray-800 mb-2">Start a New Game</h2>
-          <p className="text-gray-600">Choose a category and number of questions to begin</p>
-        </div>
-
-        {error && (
-          <div className="bg-gradient-to-r from-red-50 to-red-100 border-2 border-red-400 text-red-700 px-4 py-3 rounded-lg mb-6 shadow-md slide-down">
-            <div className="flex items-center gap-2">
-              <span className="text-xl">⚠️</span>
-              <span className="font-medium">{error}</span>
-            </div>
-          </div>
-        )}
-
-        {/* Category Selection */}
-        <div className="mb-6">
-          <label className="block text-sm font-bold text-gray-700 mb-3 flex items-center gap-2">
-            <span className="text-lg">📚</span>
-            Select Category
-          </label>
-          <select
-            value={selectedCategory}
-            onChange={(e) => handleCategoryChange(e.target.value)}
-            className={`w-full px-4 py-3 border-2 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 font-medium shadow-sm hover:shadow-md ${
-              validationErrors.category ? 'border-red-500' : 'border-gray-300'
-            }`}
-          >
-            {categories.map((category) => (
-              <option key={category.id} value={category.id}>
-                {category.name}
-              </option>
-            ))}
-          </select>
-          {selectedCategory && (
-            <p className="mt-3 text-sm text-gray-600 bg-blue-50 p-3 rounded-lg border border-blue-200 slide-up">
-              {categories.find((c) => c.id === selectedCategory)?.description}
-            </p>
-          )}
-        </div>
-
-        {/* Question Count Selection */}
-        <div className="mb-8">
-          <label className="block text-sm font-bold text-gray-700 mb-3 flex items-center gap-2">
-            <span className="text-lg">🔢</span>
-            Number of Questions
-          </label>
-          <div className="flex items-center space-x-4">
-            <input
-              type="range"
-              min="1"
-              max="20"
-              value={questionCount}
-              onChange={(e) => handleQuestionCountChange(parseInt(e.target.value))}
-              className="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
-            />
-            <input
-              type="number"
-              min="1"
-              max="20"
-              value={questionCount}
-              onChange={(e) => handleQuestionCountChange(parseInt(e.target.value))}
-              className={`w-20 px-3 py-2 border-2 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 font-bold text-center text-lg shadow-sm ${
-                validationErrors.count ? 'border-red-500' : 'border-gray-300'
-              }`}
-            />
-          </div>
-          <div className="mt-2 text-center">
-            <span className="inline-block bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-semibold">
-              {questionCount} question{questionCount !== 1 ? 's' : ''}
-            </span>
-          </div>
-        </div>
-
-        {/* Start Game Button */}
-        <button
-          onClick={handleStartGame}
-          disabled={!selectedCategory || starting}
-          className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-4 px-6 rounded-lg font-bold text-lg hover:from-blue-700 hover:to-purple-700 transition-all duration-300 disabled:from-gray-300 disabled:to-gray-400 disabled:cursor-not-allowed shadow-lg hover:shadow-xl transform hover:scale-105 active:scale-95"
-        >
-          {starting ? '⏳ Starting...' : '🚀 Start Game'}
-        </button>
+    <div className="animate-fade-in space-y-8">
+      {/* Header */}
+      <div className="text-center">
+        <h1 className="font-serif text-4xl md:text-5xl text-foreground mb-3">
+          Pick Your Challenge!
+        </h1>
+        <p className="text-muted-foreground text-lg">
+          Choose a category and let's see what you've got
+        </p>
       </div>
+
+      {/* Error Alert */}
+      {error && (
+        <div className="glass-card p-4 border-destructive/50 bg-destructive/5 animate-scale-in">
+          <div className="flex items-center gap-2">
+            <AlertCircle className="h-5 w-5 text-destructive" />
+            <span className="font-medium text-destructive">{error}</span>
+          </div>
+        </div>
+      )}
+
+      {/* Category Selection */}
+      <div className="space-y-4">
+        <label className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
+          Categories
+        </label>
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+          {categories.map((category, index) => {
+            const IconComponent = iconMap[category.id] || Brain;
+            const isSelected = selectedCategory === category.id;
+            
+            return (
+              <button
+                key={category.id}
+                onClick={() => handleCategoryChange(category.id)}
+                className={cn(
+                  "glass-card-hover p-4 text-left transition-all duration-300 opacity-0 animate-slide-up group",
+                  isSelected && "border-primary bg-primary/10 shadow-glow",
+                  !isSelected && "hover:border-primary/50 hover:bg-primary/5"
+                )}
+                style={{ animationDelay: `${index * 0.03}s`, animationFillMode: "forwards" }}
+              >
+                <div className="flex items-start gap-3">
+                  <div className={cn(
+                    "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-all duration-300",
+                    isSelected 
+                      ? "bg-primary text-primary-foreground scale-110" 
+                      : "bg-secondary text-secondary-foreground group-hover:scale-105"
+                  )}>
+                    <IconComponent className="h-5 w-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className={cn(
+                      "font-semibold truncate transition-colors duration-300 text-sm",
+                      isSelected ? "text-primary" : "text-foreground"
+                    )}>
+                      {category.name}
+                    </p>
+                    <p className="text-xs text-muted-foreground line-clamp-2 mt-0.5">
+                      {category.description}
+                    </p>
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Question Count */}
+      <div className="glass-card p-6 space-y-4">
+        <div className="flex items-center justify-between">
+          <label className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
+            How Many Questions?
+          </label>
+          <span className="text-3xl font-serif text-primary font-bold">{questionCount}</span>
+        </div>
+        <Slider
+          value={[questionCount]}
+          onValueChange={handleQuestionCountChange}
+          min={1}
+          max={20}
+          step={1}
+          className="w-full"
+        />
+        <div className="flex justify-between text-xs text-muted-foreground">
+          <span>Quick Quiz</span>
+          <span>Full Challenge</span>
+        </div>
+      </div>
+
+      {/* Start Button */}
+      <Button
+        variant="golden"
+        size="xl"
+        className="w-full group"
+        onClick={handleStartGame}
+        disabled={!selectedCategory || starting}
+      >
+        <Play className="h-5 w-5 transition-transform group-hover:scale-110" />
+        Let's Go!
+      </Button>
     </div>
   );
 };
 
 export default GameSetup;
-
