@@ -1,0 +1,40 @@
+{
+  "name": "trivia-backend",
+  "version": "1.0.0",
+  "description": "Backend API for LLM-powered trivia game",
+  "main": "src/server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "test": "NODE_OPTIONS=--experimental-vm-modules jest",
+    "test:watch": "NODE_OPTIONS=--experimental-vm-modules jest --watch",
+    "test:coverage": "NODE_OPTIONS=--experimental-vm-modules jest --coverage",
+    "test:db": "node src/database/test-db.js",
+    "test:llm": "node src/services/test-llm.js",
+    "test:game": "node src/routes/test-game-api.js",
+    "test:categories": "node src/routes/test-categories-api.js",
+    "test:stats": "node src/routes/test-stats-api.js"
+  },
+  "keywords": [
+    "trivia",
+    "game",
+    "llm",
+    "api"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "better-sqlite3": "^12.4.1",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "openai": "^4.20.1"
+  },
+  "devDependencies": {
+    "@babel/preset-env": "^7.28.5",
+    "jest": "^30.2.0",
+    "nodemon": "^3.0.2",
+    "supertest": "^7.1.4"
+  }
+}
